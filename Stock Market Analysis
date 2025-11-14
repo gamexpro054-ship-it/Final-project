@@ -1,0 +1,142 @@
+# 📈 STOCK MARKET ANALYSIS PROJECT
+# Developed for Data Science / AI / ML practice
+
+# ✅ Import necessary libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import plotly.graph_objects as go
+import plotly.express as px
+from datetime import datetime
+import warnings
+warnings.filterwarnings('ignore')
+
+# ------------------------------------------------------------------
+# 🧩 STEP 1: Load Dataset
+# ------------------------------------------------------------------
+class StockMarketAnalyzer:
+    def __init__(self, csv_path=None):
+        self.csv_path = csv_path
+        self.data = None
+
+    def load_data(self):
+        """Load stock market CSV file"""
+        if self.csv_path:
+            self.data = pd.read_csv(self.csv_path)
+        else:
+            # Sample data for demo if no file is provided
+            self.data = pd.DataFrame({
+    "Date": pd.date_range(start="2024-01-01", periods=90),
+    "Open": np.random.randint(140, 180, 90),
+    "High": np.random.randint(150, 190, 90),
+    "Low": np.random.randint(130, 170, 90),
+    "Close": np.random.randint(140, 185, 90),
+    "Volume": np.random.randint(1000000, 2500000, 90)
+})
+
+        self.data["Date"] = pd.to_datetime(self.data["Date"])
+        print("✅ Data loaded successfully!")
+        print(self.data.head())
+        return self.data
+
+    # ------------------------------------------------------------------
+    # 🧮 STEP 2: Basic Data Analysis
+    # ------------------------------------------------------------------
+    def analyze_data(self):
+        print("\n📊 DATA SUMMARY:")
+        print(self.data.describe())
+
+        print("\n🔍 Checking missing values:")
+        print(self.data.isnull().sum())
+
+    # ------------------------------------------------------------------
+    # 📊 STEP 3: Bar Chart - Average Closing Price per Month
+    # ------------------------------------------------------------------
+    def plot_bar_chart(self):
+        df = self.data.copy()
+        df["Month"] = df["Date"].dt.strftime("%b")
+        monthly_avg = df.groupby("Month")["Close"].mean().reset_index()
+
+        plt.figure(figsize=(8, 5))
+        sns.barplot(x="Month", y="Close", data=monthly_avg, palette="coolwarm")
+        plt.title("📊 Average Monthly Closing Price (USD)", fontsize=14)
+        plt.xlabel("Month")
+        plt.ylabel("Average Close (USD)")
+        plt.grid(alpha=0.2)
+        plt.tight_layout()
+        plt.show()
+
+    # ------------------------------------------------------------------
+    # 🕯️ STEP 4: Candlestick Chart (Plotly)
+    # ------------------------------------------------------------------
+    def plot_candlestick(self):
+        fig = go.Figure(data=[go.Candlestick(
+            x=self.data['Date'],
+            open=self.data['Open'],
+            high=self.data['High'],
+            low=self.data['Low'],
+            close=self.data['Close']
+        )])
+        fig.update_layout(
+            title="🕯️ Stock Price Movement (USD)",
+            xaxis_title="Date",
+            yaxis_title="Price (USD)",
+            template="plotly_dark"
+        )
+        fig.show()
+
+    # ------------------------------------------------------------------
+    # 🫧 STEP 5: Bubble Chart - Volume vs Price
+    # ------------------------------------------------------------------
+    def plot_bubble_chart(self):
+        df = self.data.copy()
+        fig = px.scatter(
+            df, x="Date", y="Close", size="Volume",
+            color="Close", hover_name="Date",
+            title="🫧 Bubble Chart: Stock Volume vs Close Price (USD)",
+            color_continuous_scale="Viridis"
+        )
+        fig.show()
+
+    # ------------------------------------------------------------------
+    # 🌳 STEP 6: Tree Map - Represent each date by its Volume
+    # ------------------------------------------------------------------
+    def plot_treemap(self):
+        df = self.data.copy()
+        df["Date"] = df["Date"].dt.strftime("%b %d")
+        fig = px.treemap(
+            df,
+            path=["Date"],
+            values="Volume",
+            color="Close",
+            color_continuous_scale="Blues",
+            title="🌳 Tree Map: Daily Volume by Date"
+        )
+        fig.show()
+
+
+# ------------------------------------------------------------------
+# 🧭 MAIN FUNCTION
+# ------------------------------------------------------------------
+def main():
+    print("="*80)
+    print("📈 STOCK MARKET DATA ANALYSIS PROJECT")
+    print("="*80)
+
+    # Initialize analyzer (replace 'stocks.csv' with your file)
+    analyzer = StockMarketAnalyzer(csv_path=None)
+    
+    # Load and explore
+    analyzer.load_data()
+    analyzer.analyze_data()
+
+    # Visualizations
+    analyzer.plot_bar_chart()
+    analyzer.plot_candlestick()
+    analyzer.plot_bubble_chart()
+    analyzer.plot_treemap()
+
+
+if __name__ == "__main__":
+    main()
